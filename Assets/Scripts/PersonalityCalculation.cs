@@ -24,7 +24,7 @@ public class PersonalityCalculation : MonoBehaviour
     [SerializeField] float angerScale;
 
     // stages 1-5, newborn, baby, child, young, adult
-    [SerializeField] int evolutionStage;
+    [SerializeField] public int evolutionStage;
     // current stage name as a string 
     [SerializeField] string evoStageStr;
 
@@ -96,7 +96,7 @@ public class PersonalityCalculation : MonoBehaviour
         blueRoom = false;
         lSkill = 0f;
 
-        qualityTime = 0f;
+        qualityTime = 7000f;
         qualityTimeType = "Slow";
 
         evolutionStage = 0;

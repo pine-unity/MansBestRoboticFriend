@@ -1164,6 +1164,43 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &274759046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 274759042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c76189f5a98674886a62669622e3e8ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hyperactivity: 0
+  laziness: 0
+  totalPraises: 0
+  totalScolds: 0
+  happyScale: 0
+  sadScale: 0
+  angerScale: 0
+  evolutionStage: 0
+  evoStageStr: 
+  personalityType: 
+  qualityTime: 0
+  qualityTimeType: 
+--- !u!114 &274759047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 274759042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f15481515770b40bc9a18983380c7929, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  evolutionStage: 0
 --- !u!1 &339518000
 GameObject:
   m_ObjectHideFlags: 0
