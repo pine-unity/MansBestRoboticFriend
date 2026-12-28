@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
+using System.Runtime.Serialization;
 
 public class PersonalityCalculation : MonoBehaviour
 {
@@ -18,11 +20,13 @@ public class PersonalityCalculation : MonoBehaviour
     float normVal;
 
     // related to the robot's current feelings
-    string emotion;
-    [SerializeField] float happyScale;
-    [SerializeField] float sadScale;
-    [SerializeField] float angerScale;
 
+    [SerializeField] float negativeEmotionWeight;
+    [SerializeField] float positiveEmotionWeight;
+    [SerializeField] float timeToRecover = 5.0f;
+    public string currentMood;
+    public TextMeshProUGUI moodText;
+ 
     // stages 1-5, newborn, baby, child, young, adult
     [SerializeField] public int evolutionStage;
     // current stage name as a string 
@@ -36,7 +40,7 @@ public class PersonalityCalculation : MonoBehaviour
     string[] youngTypes = {"Lazy Boy", "Bad Boy", "Good Boy"};
     string[] adultTypes = {"Lazy Cat", "Rumble Cat", "Lazy Dog", "Rumble Dog"};
     
-    [SerializeField] string personalityType;
+    [SerializeField] public string personalityType;
 
     // Determining factor to decide whether a Baby
     // turns into a Lazy Child or a Rumble Child
@@ -86,6 +90,7 @@ public class PersonalityCalculation : MonoBehaviour
 
     [SerializeField] string qualityTimeType;
 
+
     void Start()
     {
         evolvedToChild = false;
@@ -104,9 +109,9 @@ public class PersonalityCalculation : MonoBehaviour
 
         Debug.Log("Starting Stage: " + personalityType);
 
-        happyScale = 0.5f;
-        sadScale = 0.5f;
-        angerScale = 0.5f;
+        negativeEmotionWeight = 0.5f;
+        positiveEmotionWeight = 0.5f;
+        currentMood = "Joy";
 
         hyperactivity = 500;
         laziness = 500;
@@ -125,6 +130,9 @@ public class PersonalityCalculation : MonoBehaviour
         normVal = difference / (total + 1); 
         determineQualityTimeType();
         evoStageStr = stages[evolutionStage];
+
+        moodText.text = currentMood;
+        
     }
 
     void ageUp()
@@ -162,6 +170,14 @@ public class PersonalityCalculation : MonoBehaviour
 
     void determinePersonality()
     {
+        if(evolutionStage == 0)
+        {
+            personalityType = "Newborn";
+        }
+        if(evolutionStage == 1)
+        {
+            personalityType = "Baby";
+        }
         if(evolutionStage == 2 && !evolvedToChild)
         {
             evolvedToChild = true;
@@ -304,39 +320,25 @@ public class PersonalityCalculation : MonoBehaviour
         totalPraises++;
         interactions.Enqueue(Time.time);
 
-        // make him more happy :3
-        if(happyScale <= 0.5)
+        if (positiveEmotionWeight < 1.0f)
         {
-            happyScale += 0.005f;
-        } 
-        else if(happyScale < 1)
-        {
-            float difference = 1 - happyScale;
-            happyScale += difference * 0.01f;
-            if(happyScale > 1)
-            {
-                happyScale = 1f;
-            }
+            positiveEmotionWeight += 0.1f;
         }
 
-        // make him less sad
-        if(sadScale > 0)
+        if (negativeEmotionWeight >= 0.1f)
         {
-            sadScale -= (angerScale * 0.1f);
-            if(sadScale < 0)
-            {
-                sadScale = 0f;
-            }
+            negativeEmotionWeight -= 0.1f;
         }
 
-        // make him less angry
-        if(angerScale > 0)
+        if (positiveEmotionWeight >= negativeEmotionWeight + 0.3)
         {
-            angerScale -= 0.005f;
-            if(angerScale < 0)
-            {
-                angerScale = 0f;
-            }
+            currentMood = "Joy";
+        } else if(positiveEmotionWeight >= negativeEmotionWeight + 0.2)
+        {
+            currentMood = "Surprise";
+        } else if(negativeEmotionWeight >= positiveEmotionWeight + 0.1)
+        {
+            currentMood = "Discontent";
         }
 
         Debug.Log("Total praises: " + totalPraises);
@@ -348,35 +350,25 @@ public class PersonalityCalculation : MonoBehaviour
         totalScolds++;
         interactions.Enqueue(Time.time);
 
-        // make him more ANGRY >:(
-        if(angerScale <= 0.5)
+        if (negativeEmotionWeight < 1.0f)
         {
-            angerScale += 0.005f;
-        } 
-        else if(angerScale < 1)
+            negativeEmotionWeight += 0.1f;
+        }
+        
+        if (positiveEmotionWeight >= 0.1f)
         {
-            float difference = 1 - angerScale;
-            angerScale += difference * 0.01f;
-            if(angerScale > 1)
-            {
-                angerScale = 1f;
-            }
+            positiveEmotionWeight -= 0.1f;
         }
 
-        // if he's too angry, make him more sad
-        if(angerScale > 0.5)
+        if (negativeEmotionWeight >= positiveEmotionWeight + 0.4)
         {
-            sadScale = sadScale < 1 ? sadScale + (angerScale * 0.1f) : sadScale;
-        }
-
-        // make him less happy
-        if(happyScale > 0)
+            currentMood = "Sadness";
+        } else if (negativeEmotionWeight >= positiveEmotionWeight + 0.3)
         {
-            happyScale -= 0.005f;
-            if(happyScale < 0)
-            {
-                happyScale = 0f;
-            }
+            currentMood = "Fear";
+        } else if (negativeEmotionWeight >= positiveEmotionWeight + 0.2)
+        {
+            currentMood = "Anger";
         }
 
         Debug.Log("Total scolds: " + totalScolds);
@@ -384,7 +376,7 @@ public class PersonalityCalculation : MonoBehaviour
     }
 
     // bayesian probability
-    float calculateProbability(float praises, float scolds)
+    public float calculateProbability(float praises, float scolds)
     {
         float finalProbability;
 
@@ -426,10 +418,14 @@ public class PersonalityCalculation : MonoBehaviour
 
         while (true)
         {
-            happyScale = Mathf.MoveTowards(happyScale, 0.5f, 0.01f);
-            sadScale = Mathf.MoveTowards(sadScale, 0.5f, 0.02f);
-            angerScale = Mathf.MoveTowards(angerScale, 0.5f, 0.01f);
-            yield return new WaitForSeconds(3f);
+            positiveEmotionWeight = Mathf.MoveTowards(positiveEmotionWeight, 0.5f, 0.1f);
+            negativeEmotionWeight = Mathf.MoveTowards(negativeEmotionWeight, 0.5f, 0.1f);
+
+            currentMood = (positiveEmotionWeight >= negativeEmotionWeight) ? "Joy" : "Discontent";
+
+            timeToRecover = (positiveEmotionWeight >= negativeEmotionWeight) ? 5.0f : 10.0f;
+
+            yield return new WaitForSeconds(timeToRecover);
         }
         
     }

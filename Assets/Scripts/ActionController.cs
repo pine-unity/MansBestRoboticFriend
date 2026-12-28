@@ -1,4 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Animations;
 
@@ -7,52 +11,258 @@ public class ActionController : MonoBehaviour
     Animator controller;
     PersonalityCalculation personalityScript;
     [SerializeField] int evolutionStage;
+    [SerializeField] string personalityType;
     [SerializeField] bool isIdle;
+    [SerializeField] bool idled;
+    [SerializeField] bool laidDown;
 
+    [SerializeField] bool ballVisible;
+
+    // fixed action options
+    string[] actionTriggers = {"walk", "standIdle", "standFromLay", "sitUp", "sitDown", "happy", "kick", "layIdle", "layDown"};
+
+    Dictionary<string, Dictionary<string, float>> personalities;
     void Awake()
     {
         controller = GetComponent<Animator>();
         personalityScript = GetComponent<PersonalityCalculation>();
 
+        setBaselineProbabilityWeights();
     }
 
     void Start()
     {
         isIdle = true;
+        idled = false;
+        laidDown = true;
+        
     }
 
     void FixedUpdate()
     {
+        
         // i would make a getter for this but i am a little bit lazy right now
         // set the current evolution stage based on quality time calculation
         evolutionStage = personalityScript.evolutionStage;
+        personalityType = personalityScript.personalityType;
         controller.SetInteger("Evolution Stage", evolutionStage);
 
-        if (isIdle)
+        if (isIdle && !idled)
         {
             if (evolutionStage > 1 && evolutionStage < 4)
             {
                 // if evolution stage is a child or adolescent, sit as idle
-                Debug.Log("sit");
-                controller.SetTrigger("sittingFromLay");
+                sitFromLay();
 
             } else if (evolutionStage > 3)
             {
                 // if evolution stage is adult, stand as idle
-                Debug.Log("stand");
-                controller.SetTrigger("standingFromLay");
-                controller.SetTrigger("isStanding");
+                standFromLay();
             }
+            
+            idled = true;
         }
         
-        /*
-        controller.SetTrigger("isWalking");
-        controller.SetTrigger("isStanding");
-        controller.SetTrigger("standingFromLay");
-        controller.SetTrigger("sittingFromLay");
-        controller.SetTrigger("sittingDown");
-        controller.SetTrigger("isHappy");
-        controller.SetTrigger("isKicking");
-        */
     }
+
+    void sitFromLay()
+    {
+        // sit up from lay
+        takeAction(3);
+        laidDown = false;
+    }
+    void standFromLay()
+    {
+        // stand up from lay
+        takeAction(2);
+        // stand idle
+        takeAction(1);
+        laidDown = false;
+    }
+
+    void standFromSit()
+    {
+        // stand idle
+        takeAction(1);
+    }
+
+    void sitDown()
+    {
+        takeAction(4);
+    }
+
+    void layFromSit()
+    {
+        takeAction(7);
+        laidDown = true;
+    }
+
+    void layFromStand()
+    {
+        takeAction(8);
+        takeAction(7);
+        laidDown = true;
+    }
+
+    void walk()
+    {
+        if (laidDown)
+        {
+            if (evolutionStage > 1 && evolutionStage < 4)
+            {
+                sitFromLay();
+                takeAction(0);
+            } else if (evolutionStage > 3)
+            {
+                standFromLay();
+                takeAction(0);
+            }
+        } else
+        {
+            takeAction(0);
+        }
+        
+    }
+
+    void kick()
+    {
+
+        if (ballVisible)
+        {
+            takeAction(6);
+        }
+        
+    }
+
+    void takeAction(int actionID)
+    {
+        string triggerName = "action_" + actionTriggers[actionID];
+        controller.SetTrigger(triggerName);
+    }
+
+    IEnumerator actionPicker()
+    {
+        Dictionary<string, float> actionOptions = personalities[personalityType];
+        float delayTime = actionOptions["delay between action"];
+        yield return new WaitForSeconds(delayTime);
+    }
+
+    void setBaselineProbabilityWeights()
+    {
+        // setting up dictionaries that define which personality types can perform
+        // which actions, and how heavily each action is weighted at a baseline for this
+        // personality type
+
+        // newborn
+        Dictionary<string, float> newborn = new Dictionary<string, float>
+        {
+            { "lay", 1.0f },
+            { "delay between action", 10f }
+        };
+
+        // baby
+        Dictionary<string, float> baby = new Dictionary<string, float>
+        {
+            { "lay", 0.8f },
+            { "sit", 0.1f },
+            { "adolescent walk", 0.1f },
+            { "delay between action", 10f }
+        };
+
+        // child
+        Dictionary<string, float> lazyChild = new Dictionary<string, float>
+        {
+            { "sit", 0.6f },
+            { "adolescent walk", 0.1f },
+            { "kick", 0.1f },
+            { "lay", 0.2f },
+            { "delay between action", 20f }
+        };
+        Dictionary<string, float> rumbleChild = new Dictionary<string, float>
+        {
+            { "sit", 0.4f },
+            { "adolescent walk", 0.3f },
+            { "kick", 0.2f },
+            { "lay", 0.1f },
+            { "delay between action", 10f }
+        };
+
+        // youth/adolescent
+        Dictionary<string, float> lazyBoy = new Dictionary<string, float>
+        {
+            { "adolescent walk", 0.3f },
+            { "sit", 0.45f },
+            { "lay", 0.15f },
+            { "kick", 0.1f },
+            { "delay between action", 25f }
+        };
+        Dictionary<string, float> badBoy = new Dictionary<string, float>
+        {
+            { "adolescent walk", 0.4f },
+            { "sit", 0.25f },
+            { "lay", 0.1f },
+            { "kick", 0.25f },
+            { "delay between action", 17f }
+        };
+        Dictionary<string, float> goodBoy = new Dictionary<string, float>
+        {
+            { "adolescent walk", 0.5f },
+            { "sit", 0.15f },
+            { "lay", 0.05f },
+            { "kick", 0.3f },
+            { "delay between action", 10f }
+        };
+
+        // adult
+        Dictionary<string, float> lazyCat = new Dictionary<string, float>
+        {
+            { "adult walk", 0.2f },
+            { "sit", 0.35f },
+            { "lay", 0.3f },
+            { "kick", 0.15f },
+            { "delay between action", 30f }
+        };
+        Dictionary<string, float> rumbleCat = new Dictionary<string, float>
+        {
+            { "adult walk", 0.3f },
+            { "sit", 0.4f },
+            { "lay", 0.1f },
+            { "kick", 0.20f },
+            { "delay between action", 25f }
+        };
+        Dictionary<string, float> lazyDog = new Dictionary<string, float>
+        {
+            { "adult walk", 0.45f },
+            { "sit", 0.25f },
+            { "lay", 0.05f },
+            { "kick", 0.25f },
+            { "delay between action", 20f }
+        };
+        Dictionary<string, float> rumbleDog = new Dictionary<string, float>
+        {
+            { "adult walk", 0.6f },
+            { "sit", 0.1f },
+            { "lay", 0.05f },
+            { "kick", 0.25f },
+            { "delay between action", 10f }
+        };
+
+        // dictionary where personality type names correspond w/ their 
+        // respective weighting + timing dictionary
+        personalities = new Dictionary<string, Dictionary<string, float>>
+        {
+            { "Newborn", newborn },
+            { "Baby", baby },
+            { "Lazy Child", lazyChild },
+            { "Rumble Child", rumbleChild },
+            { "Lazy Boy", lazyBoy },
+            { "Bad Boy", badBoy },
+            { "Good Boy", goodBoy },
+            { "Lazy Cat", lazyCat },
+            { "Rumble Cat", rumbleCat },
+            { "Lazy Dog", lazyDog },
+            { "Rumble Dog", rumbleDog }
+        };
+    }
+
 }
