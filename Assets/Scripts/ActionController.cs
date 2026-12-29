@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -21,6 +20,10 @@ public class ActionController : MonoBehaviour
     // fixed action options
     string[] actionTriggers = {"walk", "standIdle", "standFromLay", "sitUp", "sitDown", "happy", "kick", "layIdle", "layDown"};
 
+    string currentAction;
+
+    bool delayFinished;
+
     Dictionary<string, Dictionary<string, float>> personalities;
     void Awake()
     {
@@ -35,18 +38,18 @@ public class ActionController : MonoBehaviour
         isIdle = true;
         idled = false;
         laidDown = true;
-        
-    }
+        delayFinished = true;
 
-    void FixedUpdate()
-    {
-        
+        // "layIdle"
+        currentAction = actionTriggers[7];
+
         // i would make a getter for this but i am a little bit lazy right now
         // set the current evolution stage based on quality time calculation
         evolutionStage = personalityScript.evolutionStage;
         personalityType = personalityScript.personalityType;
         controller.SetInteger("Evolution Stage", evolutionStage);
 
+        // start idle
         if (isIdle && !idled)
         {
             if (evolutionStage > 1 && evolutionStage < 4)
@@ -65,18 +68,44 @@ public class ActionController : MonoBehaviour
         
     }
 
+    void FixedUpdate()
+    {
+        if (delayFinished)
+        {
+            StartCoroutine(runActionPicker());
+        }
+        
+    }
+
+    IEnumerator runActionPicker()
+    {
+
+        delayFinished = false;
+        Dictionary<string, float> actionOptions = personalities[personalityType];
+        float delayTime = actionOptions["delay between action"];
+
+        float number = Random.Range(0f, 1f);
+        Debug.Log(number);
+
+        yield return new WaitForSeconds(delayTime);
+        delayFinished = true;
+    }
+
     void sitFromLay()
     {
         // sit up from lay
         takeAction(3);
+        currentAction = actionTriggers[3];
         laidDown = false;
     }
     void standFromLay()
     {
         // stand up from lay
         takeAction(2);
+        currentAction = actionTriggers[2];
         // stand idle
         takeAction(1);
+        currentAction = actionTriggers[1];
         laidDown = false;
     }
 
@@ -84,23 +113,28 @@ public class ActionController : MonoBehaviour
     {
         // stand idle
         takeAction(1);
+        currentAction = actionTriggers[1];
     }
 
     void sitDown()
     {
         takeAction(4);
+        currentAction = actionTriggers[4];
     }
 
     void layFromSit()
     {
         takeAction(7);
         laidDown = true;
+        currentAction = actionTriggers[7];
     }
 
     void layFromStand()
     {
         takeAction(8);
+        currentAction = actionTriggers[8];
         takeAction(7);
+        currentAction = actionTriggers[7];
         laidDown = true;
     }
 
@@ -121,6 +155,7 @@ public class ActionController : MonoBehaviour
         {
             takeAction(0);
         }
+        currentAction = actionTriggers[0];
         
     }
 
@@ -130,6 +165,7 @@ public class ActionController : MonoBehaviour
         if (ballVisible)
         {
             takeAction(6);
+            currentAction = actionTriggers[6];
         }
         
     }
@@ -138,13 +174,6 @@ public class ActionController : MonoBehaviour
     {
         string triggerName = "action_" + actionTriggers[actionID];
         controller.SetTrigger(triggerName);
-    }
-
-    IEnumerator actionPicker()
-    {
-        Dictionary<string, float> actionOptions = personalities[personalityType];
-        float delayTime = actionOptions["delay between action"];
-        yield return new WaitForSeconds(delayTime);
     }
 
     void setBaselineProbabilityWeights()

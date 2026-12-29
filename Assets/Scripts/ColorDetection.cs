@@ -23,6 +23,8 @@ public class ColorDetection : MonoBehaviour
 
     public Color colorSeen;
 
+    public string colorName;
+
     void Awake()
     {
         RED = new Color(1, 0, 0, 1);
@@ -84,6 +86,7 @@ public class ColorDetection : MonoBehaviour
         }
         // Debug.Log("Predicted Color: " + name);
         colorText.text = name;
+        colorName = name;
         colorText.fontSharedMaterial.SetColor(ShaderUtilities.ID_OutlineColor, closestColor);
     }
 }
