@@ -49,9 +49,13 @@ public class ColorDetection : MonoBehaviour
         if(Physics.Raycast(transform.position, transform.up, out hit, 40f, layerMask))
         {
             Debug.DrawLine(transform.position, hit.point, Color.red);
-            colorSeen = hit.collider.gameObject.GetComponent<Renderer>().sharedMaterial.color;
+            if (hit.collider.gameObject.GetComponent<Renderer>() != null)
+            {
+                colorSeen = hit.collider.gameObject.GetComponent<Renderer>().sharedMaterial.color;
+                checkColor();  
+            }
             // Debug.Log("block detected, color: " + color);
-            checkColor();  
+            
         }
         else
         {

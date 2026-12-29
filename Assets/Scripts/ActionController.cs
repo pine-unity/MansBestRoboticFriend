@@ -21,7 +21,7 @@ public class ActionController : MonoBehaviour
     // fixed action options
     string[] actionTriggers = {"walk", "standIdle", "standFromLay", "sitUp", "sitDown", "happy", "kick", "layIdle", "layDown"};
 
-    string currentAction;
+    public string currentAction;
 
     bool delayFinished;
 
@@ -127,6 +127,12 @@ public class ActionController : MonoBehaviour
         {
             walk();
 
+            // check so that the navmesh agent doesn't start moving until after it actually stands
+            if (controller.GetCurrentAnimatorStateInfo(0).normalizedTime > 1.0f)
+            {
+                currentAction = "walking";
+            }
+
         } else if (actionToTake == "kick")
         {
             if (currentAction == "sitting")
@@ -180,7 +186,11 @@ public class ActionController : MonoBehaviour
     void sitDown()
     {
         // stand idle (if walking/kicking)
-        takeAction(1);
+        if(currentAction != "standing")
+        {
+            takeAction(1);
+        }
+        
         // actually sit
         takeAction(4);
         currentAction = "sitting";
@@ -216,9 +226,14 @@ public class ActionController : MonoBehaviour
             }
         } else
         {
+            if (currentAction != "standing")
+            {
+                takeAction(1);
+            }
             takeAction(0);
         }
-        currentAction = "walking";
+        
+        
         
     }
 
