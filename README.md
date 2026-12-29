@@ -13,8 +13,9 @@ When you first open this game, you start out with a digital AIBO ERS-111 at the 
 As you spend time (which passes faster if you interact with AIBO) with the robot, it evolves to different stages. The possible personality types and evolution stages are as follows, mirroring those of an actual AIBO ERS-11X robot:
 
 [insert image]
+(cite AIBOHack)
 
-Once AIBO grows up to an adult, it will be capable of wandering around the digital room, playing with its ball, and expressing itself more fully. Depending on how you interacted with it in its youth stages, AIBO may become more or less hyperactive (e.g., more likely to lay vs. walk around), and it learns to perform actions you praised it for (and stop actions you scolded it for), which adds to its distictiveness--no two AIBO robots end up with the exact same personality. AIBO never dies; once it is an adult, it serves as your forever companion.
+Once AIBO grows up to an Adult stage, it will be capable of wandering around the digital room, playing with its ball, and expressing itself more fully. Depending on how you interacted with it in its youth stages, AIBO may become more or less hyperactive (e.g., more likely to lay vs. walk around), and it learns to perform actions you praised it for (and stop actions you scolded it for), which adds to its distictiveness--no two AIBO robots end up with the exact same personality. AIBO never dies; once it is fully grown, it serves as your forever companion.
 
 [insert image]
 
