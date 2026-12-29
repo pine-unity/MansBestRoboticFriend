@@ -198,6 +198,7 @@ public class ActionController : MonoBehaviour
 
     void layFromSit()
     {
+        // lay down from sitting up
         takeAction(7);
         laidDown = true;
         currentAction = "laying";
@@ -205,6 +206,7 @@ public class ActionController : MonoBehaviour
 
     void layFromStand()
     {
+        // lay down from standing position
         takeAction(8);
         takeAction(7);
         currentAction = "laying";
@@ -217,19 +219,23 @@ public class ActionController : MonoBehaviour
         {
             if (evolutionStage > 1 && evolutionStage < 4)
             {
+                // if child/adolescent, just sit and then walk
                 sitFromLay();
                 takeAction(0);
             } else if (evolutionStage > 3)
             {
+                // if adult, stand up and then walk
                 standFromLay();
                 takeAction(0);
             }
         } else
         {
-            if (currentAction != "standing")
+            if (currentAction != "standing" && evolutionStage > 3)
             {
+                // stand up if not already standing
                 takeAction(1);
             }
+            // walk!!!!!
             takeAction(0);
         }
         
@@ -239,7 +245,7 @@ public class ActionController : MonoBehaviour
 
     void kick()
     {
-
+        // kick only if the ball is visible, otherwise AIBO will remain in its current action state
         if (ballVisible)
         {
             takeAction(6);

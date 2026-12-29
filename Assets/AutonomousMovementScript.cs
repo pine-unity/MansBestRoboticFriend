@@ -36,7 +36,6 @@ public class AutonomousMovementScript : MonoBehaviour
 
     }
 
-    // Update is called once per frame
     void Update()
     {
 
@@ -79,6 +78,7 @@ public class AutonomousMovementScript : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
+        // if AIBO hits an object that is not the floor (since AIBO is always touching the floor, hopefully.....)
         if (!collision.gameObject.CompareTag("floor"))
         {
             // stops the current walking timer, chooses a different object to follow

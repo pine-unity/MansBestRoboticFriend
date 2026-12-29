@@ -128,7 +128,9 @@ public class PersonalityCalculation : MonoBehaviour
     {
         difference = hyperactivity - laziness;
         normVal = difference / (total + 1); 
+
         determineQualityTimeType();
+        
         evoStageStr = stages[evolutionStage];
 
         moodText.text = currentMood;
@@ -359,7 +361,7 @@ public class PersonalityCalculation : MonoBehaviour
         {
             positiveEmotionWeight -= 0.1f;
         }
-
+    
         if (negativeEmotionWeight >= positiveEmotionWeight + 0.4)
         {
             currentMood = "Sadness";

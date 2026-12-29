@@ -49,12 +49,13 @@ public class ColorDetection : MonoBehaviour
         if(Physics.Raycast(transform.position, transform.up, out hit, 40f, layerMask))
         {
             Debug.DrawLine(transform.position, hit.point, Color.red);
+
+            // object must have a collider and a renderer for color to be detectted
             if (hit.collider.gameObject.GetComponent<Renderer>() != null)
             {
                 colorSeen = hit.collider.gameObject.GetComponent<Renderer>().sharedMaterial.color;
                 checkColor();  
             }
-            // Debug.Log("block detected, color: " + color);
             
         }
         else
@@ -62,7 +63,6 @@ public class ColorDetection : MonoBehaviour
             colorText.text = "No Color Detected";
             Debug.DrawLine(transform.position, hit.point, Color.blue);
             colorText.fontSharedMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0,0,0,1));
-            // Debug.Log("no block detected");
         }        
     }
 
@@ -72,6 +72,8 @@ public class ColorDetection : MonoBehaviour
         float maxDistance = 1.5f;
         float distance = 0f;
         string name = "";
+
+        // find preset color that is closest to the one AIBO sees now
         for(int i = 0; i < ALL_COLORS.Length; i++)
         {
             float rDiff = Mathf.Abs(colorSeen.r - ALL_COLORS[i].r);
@@ -80,7 +82,7 @@ public class ColorDetection : MonoBehaviour
             
 
             distance = Mathf.Sqrt(rDiff*rDiff + gDiff*gDiff + bDiff*bDiff);
-            // Debug.Log("Distance: " + distance);
+            
             if(distance < maxDistance)
             {
                 maxDistance = distance;
@@ -88,7 +90,7 @@ public class ColorDetection : MonoBehaviour
                 name = NAMES[i];
             } 
         }
-        // Debug.Log("Predicted Color: " + name);
+        
         colorText.text = name;
         colorName = name;
         colorText.fontSharedMaterial.SetColor(ShaderUtilities.ID_OutlineColor, closestColor);
