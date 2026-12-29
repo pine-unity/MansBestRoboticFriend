@@ -14,7 +14,7 @@ As you spend time (which passes faster if you interact with AIBO) with the robot
 
 *Simplified diagram of AIBO ERS-111B evolution rules*
 <img width="843" height="469" alt="Screenshot 2026-12-29 at 2 15 47 PM" src="https://github.com/user-attachments/assets/349f76c6-577a-4149-b209-e7e088caba27" />
-Note. From *[Simplified diagram of AIBO ERS-111B evolution rules]* [Digital image], by AiboPet, n.d., AiboPet’s AiboHack Site (archive.org).
+*Note.* From *[Simplified diagram of AIBO ERS-111B evolution rules]* [Digital image], by AiboPet, n.d., AiboPet’s AiboHack Site (https://archive.org).
 
 Once AIBO grows up to an Adult stage, it will be capable of wandering around the digital room, playing with its ball, and expressing itself more fully. Depending on how you interacted with it in its youth stages, AIBO may become more or less hyperactive (e.g., more likely to lay vs. walk around), and it learns to perform actions you praised it for (and stop actions you scolded it for), which adds to its distictiveness--no two AIBO robots end up with the exact same personality. AIBO never dies; once it is fully grown, it serves as your forever companion.
 
