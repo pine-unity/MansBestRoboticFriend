@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -38,10 +39,8 @@ public class ActionController : MonoBehaviour
         isIdle = true;
         idled = false;
         laidDown = true;
-        delayFinished = true;
 
-        // "layIdle"
-        currentAction = actionTriggers[7];
+        currentAction = "laying";
 
         // i would make a getter for this but i am a little bit lazy right now
         // set the current evolution stage based on quality time calculation
@@ -65,6 +64,8 @@ public class ActionController : MonoBehaviour
             
             idled = true;
         }
+
+        StartCoroutine(delay());
         
     }
 
@@ -85,8 +86,69 @@ public class ActionController : MonoBehaviour
         float delayTime = actionOptions["delay between action"];
 
         float number = Random.Range(0f, 1f);
-        Debug.Log(number);
+        Debug.Log("Probability number: " + number);
 
+        float sum = 0;
+        string actionToTake = ""; 
+
+        foreach (var action in actionOptions)
+        {
+            sum += action.Value;
+            if (sum >= number)
+            {
+                actionToTake = action.Key;
+                break;
+            }
+        }
+
+        Debug.Log("Action chosen: " + actionToTake);
+
+        if (actionToTake == "lay")
+        {
+            if (currentAction == "sitting")
+            {
+                layFromSit();
+            } else if(currentAction == "standing" || currentAction == "walking" || currentAction == "kicking")
+            {
+                layFromStand();
+            }
+
+        } else if (actionToTake == "sit")
+        {
+            if (currentAction == "laying")
+            {
+                sitFromLay();
+            } else if(currentAction == "standing" || currentAction == "walking" || currentAction == "kicking")
+            {
+                sitDown(); 
+            }
+
+        } else if (actionToTake == "adolescent walk" || actionToTake == "adult walk")
+        {
+            walk();
+
+        } else if (actionToTake == "kick")
+        {
+            if (currentAction == "sitting")
+            {
+                standFromSit();
+            } else if(currentAction == "laying")
+            {
+                standFromLay();
+            }
+            kick();
+        }
+
+        yield return new WaitForSeconds(delayTime);
+        delayFinished = true;
+    }
+
+    // to delay picking an action at the start only
+    IEnumerator delay()
+    {
+        delayFinished = false;
+        Dictionary<string, float> actionOptions = personalities[personalityType];
+        float delayTime = actionOptions["delay between action"];
         yield return new WaitForSeconds(delayTime);
         delayFinished = true;
     }
@@ -95,17 +157,16 @@ public class ActionController : MonoBehaviour
     {
         // sit up from lay
         takeAction(3);
-        currentAction = actionTriggers[3];
+        currentAction = "sitting";
         laidDown = false;
     }
     void standFromLay()
     {
         // stand up from lay
         takeAction(2);
-        currentAction = actionTriggers[2];
         // stand idle
         takeAction(1);
-        currentAction = actionTriggers[1];
+        currentAction = "standing";
         laidDown = false;
     }
 
@@ -113,28 +174,30 @@ public class ActionController : MonoBehaviour
     {
         // stand idle
         takeAction(1);
-        currentAction = actionTriggers[1];
+        currentAction = "standing";
     }
 
     void sitDown()
     {
+        // stand idle (if walking/kicking)
+        takeAction(1);
+        // actually sit
         takeAction(4);
-        currentAction = actionTriggers[4];
+        currentAction = "sitting";
     }
 
     void layFromSit()
     {
         takeAction(7);
         laidDown = true;
-        currentAction = actionTriggers[7];
+        currentAction = "laying";
     }
 
     void layFromStand()
     {
         takeAction(8);
-        currentAction = actionTriggers[8];
         takeAction(7);
-        currentAction = actionTriggers[7];
+        currentAction = "laying";
         laidDown = true;
     }
 
@@ -155,7 +218,7 @@ public class ActionController : MonoBehaviour
         {
             takeAction(0);
         }
-        currentAction = actionTriggers[0];
+        currentAction = "walking";
         
     }
 
@@ -165,7 +228,7 @@ public class ActionController : MonoBehaviour
         if (ballVisible)
         {
             takeAction(6);
-            currentAction = actionTriggers[6];
+            currentAction = "kicking";
         }
         
     }
