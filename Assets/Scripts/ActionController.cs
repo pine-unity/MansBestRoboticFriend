@@ -21,17 +21,24 @@ public class ActionController : MonoBehaviour
     // fixed action options
     string[] actionTriggers = {"walk", "standIdle", "standFromLay", "sitUp", "sitDown", "happy", "kick", "layIdle", "layDown"};
 
-    public string currentAction;
+    public Action currentAction;
 
     bool delayFinished;
 
+    Action kicking;
+    Action laying;
+    Action standing;
+    Action sitting;
+    Action walking;
+
+    public Action[] actionList;
+
     Dictionary<string, Dictionary<string, float>> personalities;
+    Dictionary<string, Action> actionObjects;
     void Awake()
     {
         controller = GetComponent<Animator>();
         personalityScript = GetComponent<PersonalityCalculation>();
-
-        setBaselineProbabilityWeights();
     }
 
     void Start()
@@ -40,7 +47,15 @@ public class ActionController : MonoBehaviour
         idled = false;
         laidDown = true;
 
-        currentAction = "laying";
+        kicking = new Action("kicking");
+        laying = new Action("laying");
+        standing = new Action("standing");
+        sitting = new Action("sitting");
+        walking = new Action("walking");
+        
+        setBaselineProbabilityWeights();
+
+        currentAction = laying;
 
         // i would make a getter for this but i am a little bit lazy right now
         // set the current evolution stage based on quality time calculation
@@ -85,40 +100,60 @@ public class ActionController : MonoBehaviour
         Dictionary<string, float> actionOptions = personalities[personalityType];
         float delayTime = actionOptions["delay between action"];
 
-        float number = Random.Range(0f, 1f);
-        Debug.Log("Probability number: " + number);
 
         float sum = 0;
         string actionToTake = ""; 
 
+        float total = 0;
+
         foreach (var action in actionOptions)
         {
-            sum += action.Value;
-            if (sum >= number)
+            if (action.Key != "delay between action")
             {
-                actionToTake = action.Key;
-                break;
+                Action act = actionObjects[action.Key];
+                float bayesianProbability = action.Value * personalityScript.calculateProbability(act);
+                total += bayesianProbability;
             }
+        }
+
+        float number = Random.Range(0f, total);
+        Debug.Log("Probability number: " + number);
+
+        foreach (var action in actionOptions)
+        {
+            if (action.Key != "delay between action")
+            {
+                Action act = actionObjects[action.Key];
+                float bayesianProbability = action.Value * personalityScript.calculateProbability(act);
+                sum += bayesianProbability;
+                Debug.Log("Bayes probability: " + bayesianProbability);
+                if (sum >= number)
+                {
+                    actionToTake = action.Key;
+                    break;
+                }
+            }
+            
         }
 
         Debug.Log("Action chosen: " + actionToTake);
 
         if (actionToTake == "lay")
         {
-            if (currentAction == "sitting")
+            if (currentAction.name == "sitting")
             {
                 layFromSit();
-            } else if(currentAction == "standing" || currentAction == "walking" || currentAction == "kicking")
+            } else if(currentAction.name == "standing" || currentAction.name == "walking" || currentAction.name == "kicking")
             {
                 layFromStand();
             }
 
         } else if (actionToTake == "sit")
         {
-            if (currentAction == "laying")
+            if (currentAction.name == "laying")
             {
                 sitFromLay();
-            } else if(currentAction == "standing" || currentAction == "walking" || currentAction == "kicking")
+            } else if(currentAction.name == "standing" || currentAction.name == "walking" || currentAction.name == "kicking")
             {
                 sitDown(); 
             }
@@ -130,20 +165,21 @@ public class ActionController : MonoBehaviour
             // check so that the navmesh agent doesn't start moving until after it actually stands
             if (controller.GetCurrentAnimatorStateInfo(0).normalizedTime > 1.0f)
             {
-                currentAction = "walking";
+                currentAction = walking;
             }
 
         } else if (actionToTake == "kick")
         {
-            if (currentAction == "sitting")
+            if (currentAction.name == "sitting")
             {
                 standFromSit();
-            } else if(currentAction == "laying")
+            } else if(currentAction.name == "laying")
             {
                 standFromLay();
             }
             kick();
         }
+
 
         yield return new WaitForSeconds(delayTime);
         delayFinished = true;
@@ -163,7 +199,7 @@ public class ActionController : MonoBehaviour
     {
         // sit up from lay
         takeAction(3);
-        currentAction = "sitting";
+        currentAction = sitting;
         laidDown = false;
     }
     void standFromLay()
@@ -172,7 +208,7 @@ public class ActionController : MonoBehaviour
         takeAction(2);
         // stand idle
         takeAction(1);
-        currentAction = "standing";
+        currentAction = standing;
         laidDown = false;
     }
 
@@ -180,20 +216,20 @@ public class ActionController : MonoBehaviour
     {
         // stand idle
         takeAction(1);
-        currentAction = "standing";
+        currentAction = standing;
     }
 
     void sitDown()
     {
         // stand idle (if walking/kicking)
-        if(currentAction != "standing")
+        if(currentAction.name != "standing")
         {
             takeAction(1);
         }
         
         // actually sit
         takeAction(4);
-        currentAction = "sitting";
+        currentAction = sitting;
     }
 
     void layFromSit()
@@ -201,15 +237,20 @@ public class ActionController : MonoBehaviour
         // lay down from sitting up
         takeAction(7);
         laidDown = true;
-        currentAction = "laying";
+        currentAction = laying;
     }
 
     void layFromStand()
     {
+        if (currentAction.name == "walking")
+        {
+            takeAction(1);
+        }
+
         // lay down from standing position
         takeAction(8);
         takeAction(7);
-        currentAction = "laying";
+        currentAction = laying;
         laidDown = true;
     }
 
@@ -230,7 +271,7 @@ public class ActionController : MonoBehaviour
             }
         } else
         {
-            if (currentAction != "standing" && evolutionStage > 3)
+            if (currentAction.name != "standing" && evolutionStage > 3)
             {
                 // stand up if not already standing
                 takeAction(1);
@@ -249,7 +290,7 @@ public class ActionController : MonoBehaviour
         if (ballVisible)
         {
             takeAction(6);
-            currentAction = "kicking";
+            currentAction = kicking;
         }
         
     }
@@ -358,6 +399,15 @@ public class ActionController : MonoBehaviour
             { "lay", 0.05f },
             { "kick", 0.25f },
             { "delay between action", 10f }
+        };
+
+        actionObjects = new Dictionary<string, Action>
+        {
+            { "adult walk", walking },
+            { "adolescent walk", walking },
+            { "sit", sitting },
+            { "lay", laying },
+            { "kick", kicking }
         };
 
         // dictionary where personality type names correspond w/ their 

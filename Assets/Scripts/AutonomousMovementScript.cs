@@ -39,7 +39,7 @@ public class AutonomousMovementScript : MonoBehaviour
     void Update()
     {
 
-        action = actionControllerScript.currentAction;
+        action = actionControllerScript.currentAction.name;
 
         agent.destination = dest.position;
         if (delayed && action == "walking")

@@ -14,11 +14,6 @@ public class PersonalityCalculation : MonoBehaviour
     [SerializeField] float totalPraises;
     [SerializeField] float totalScolds;
 
-    // values used for calculating bayesian probability
-    float difference;
-    float total;
-    float normVal;
-
     // related to the robot's current feelings
 
     [SerializeField] float negativeEmotionWeight;
@@ -90,6 +85,8 @@ public class PersonalityCalculation : MonoBehaviour
 
     [SerializeField] string qualityTimeType;
 
+    ActionController actionControllerScript;
+
 
     void Start()
     {
@@ -113,21 +110,18 @@ public class PersonalityCalculation : MonoBehaviour
         positiveEmotionWeight = 0.5f;
         currentMood = "Joy";
 
-        hyperactivity = 500;
-        laziness = 500;
-        total = hyperactivity + laziness;
-
         totalPraises = 0;
         totalScolds = 0;
 
         StartCoroutine(shiftMoodsToBaseline()); 
         StartCoroutine(incrementTime()); 
+
+        actionControllerScript = GetComponent<ActionController>();
+
     }
 
     void Update()
     {
-        difference = hyperactivity - laziness;
-        normVal = difference / (total + 1); 
 
         determineQualityTimeType();
         
@@ -322,6 +316,8 @@ public class PersonalityCalculation : MonoBehaviour
         totalPraises++;
         interactions.Enqueue(Time.time);
 
+        actionControllerScript.currentAction.addPraise();
+
         if (positiveEmotionWeight < 1.0f)
         {
             positiveEmotionWeight += 0.1f;
@@ -352,6 +348,8 @@ public class PersonalityCalculation : MonoBehaviour
         totalScolds++;
         interactions.Enqueue(Time.time);
 
+        actionControllerScript.currentAction.addScold();
+
         if (negativeEmotionWeight < 1.0f)
         {
             negativeEmotionWeight += 0.1f;
@@ -378,28 +376,21 @@ public class PersonalityCalculation : MonoBehaviour
     }
 
     // bayesian probability
-    public float calculateProbability(float praises, float scolds)
+    public float calculateProbability(Action action)
     {
-        float finalProbability;
+        float probability;
 
-        float a = pA();
-        float b = pB(praises, scolds);
-        float bGivenA = pBGivenA();
+        float b = pB();
+        float bGivenA = pBGivenA(action.praises, action.scolds);
 
-        finalProbability = (bGivenA * a) / b;
+        probability = bGivenA / b;
 
-        return finalProbability;
-    }
-
-    // based on personality traits only
-    float pA()
-    {
-        float probability = 1f / (1f + Mathf.Exp(normVal));
+        // has to be multiplied by baseline probability (determined by personality type) to give complete Bayes probability
         return probability;
     }
 
     // action-specific
-    float pB(float praises, float scolds)
+    float pBGivenA(float praises, float scolds)
     {
         // Laplace smoothing to prevent division by 0
         float probability = (praises + 1f) / (praises + scolds + 2f);
@@ -407,7 +398,7 @@ public class PersonalityCalculation : MonoBehaviour
     }
 
     // global praises/scolds
-    float pBGivenA()
+    float pB()
     {
         float probability = (totalPraises + 1f) / (totalPraises + totalScolds + 2f);
         return probability; 
