@@ -21,6 +21,8 @@ public class PersonalityCalculation : MonoBehaviour
     [SerializeField] float timeToRecover = 5.0f;
     public string currentMood;
     public TextMeshProUGUI moodText;
+
+    public TextMeshProUGUI evoStageText;
  
     // stages 1-5, newborn, baby, child, young, adult
     [SerializeField] public int evolutionStage;
@@ -98,7 +100,7 @@ public class PersonalityCalculation : MonoBehaviour
         blueRoom = false;
         lSkill = 0f;
 
-        qualityTime = 7000f;
+        qualityTime = 0f;
         qualityTimeType = "Slow";
 
         evolutionStage = 0;
@@ -126,6 +128,7 @@ public class PersonalityCalculation : MonoBehaviour
         determineQualityTimeType();
         
         evoStageStr = stages[evolutionStage];
+        evoStageText.text = personalityType;
 
         moodText.text = currentMood;
         
@@ -265,12 +268,31 @@ public class PersonalityCalculation : MonoBehaviour
             }
 
         } 
-        else if(evolutionStage == 0)
-        {
-            // Newborn or Baby stages
-           personalityType = "Undetermined"; 
-        }
     
+    }
+
+    // for demo purposes or if a person is bored, they can skip to the next stage (still accounts for previous interactions)
+    public void skipStage()
+    {
+        if(evolutionStage == 0)
+        {
+            qualityTime = 166;
+        } else if(evolutionStage == 1)
+        {
+            qualityTime = 500;
+        } else if(evolutionStage == 2)
+        {
+            qualityTime = 1666;
+        } else if(evolutionStage == 3)
+        {
+            qualityTime = 6666;
+        }
+        
+        if (evolutionStage < 4)
+        {
+            ageUp();
+        }
+        
     }
 
     // determines whether to count time slower or faster 
