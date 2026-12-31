@@ -1,8 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Animations;
 
@@ -90,6 +87,10 @@ public class ActionController : MonoBehaviour
         {
             StartCoroutine(runActionPicker());
         }
+
+        evolutionStage = personalityScript.evolutionStage;
+        controller.SetInteger("Evolution Stage", evolutionStage);
+        personalityType = personalityScript.personalityType;
         
     }
 
