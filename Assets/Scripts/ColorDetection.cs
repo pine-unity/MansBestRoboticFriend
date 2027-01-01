@@ -25,8 +25,23 @@ public class ColorDetection : MonoBehaviour
 
     public string colorName;
 
+    public bool blueRoom;
+
+    float warmTime;
+
+    float coolTime;
+
+    float startTime;
+
+    float endTime;
+
+    string lastColorSeen;
+
     void Awake()
     {
+        warmTime = 0;
+        coolTime = 0;
+
         RED = new Color(1, 0, 0, 1);
         ORANGE = new Color(1, 0.502f, 0, 1);
         YELLOW = new Color(1, 1, 0.2f, 1);
@@ -93,6 +108,35 @@ public class ColorDetection : MonoBehaviour
         
         colorText.text = name;
         colorName = name;
+        
+        if (!running)
+        {
+           StartCoroutine(addColorSeenTime()); 
+        }
+        
         colorText.fontSharedMaterial.SetColor(ShaderUtilities.ID_OutlineColor, closestColor);
+    }
+
+    // boolean to ensure the coroutine cannot start a bajillion times per second
+    bool running = false;
+    IEnumerator addColorSeenTime()
+    {
+        running = true;
+        lastColorSeen = colorName;
+
+        if (lastColorSeen == "Red" || lastColorSeen == "Orange" || lastColorSeen == "Yellow")
+        {
+            warmTime += 1.0f;
+
+        } else if (lastColorSeen == "Green" || lastColorSeen == "Blue" || lastColorSeen == "Purple")
+        {
+            coolTime += 1.0f;
+
+        }
+
+        Debug.Log("warm time: " + warmTime + " / cool time: " + coolTime);
+
+        yield return new WaitForSeconds(1.0f);
+        running = false;
     }
 }

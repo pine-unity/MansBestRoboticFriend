@@ -18,6 +18,8 @@ public class AutonomousMovementScript : MonoBehaviour
     ActionController actionControllerScript;
 
     string action;
+    
+    int currentIndex;
 
     void Start()
     {
@@ -29,6 +31,7 @@ public class AutonomousMovementScript : MonoBehaviour
         // chaseable objects
         objectsInScene = GameObject.FindGameObjectsWithTag("object_to_chase");
         length = objectsInScene.Length;
+        currentIndex = length;
 
         delayed = true;
 
@@ -41,11 +44,13 @@ public class AutonomousMovementScript : MonoBehaviour
 
         action = actionControllerScript.currentAction.name;
 
-        agent.destination = dest.position;
         if (delayed && action == "walking")
         {
             agent.isStopped = false;
+            
             StartCoroutine(followPath());
+            
+            
         }
 
         if (action != "walking")
@@ -63,20 +68,38 @@ public class AutonomousMovementScript : MonoBehaviour
 
     IEnumerator followPath()
     {
-        // follow a random object in the scene for a random few seconds
         delayed = false;
+        // follow a random object in the scene for a random few seconds
         int index = Random.Range(0,length);
+
+        while (index == currentIndex)
+        {
+            index = Random.Range(0,length);
+        }
+
+        currentIndex = index;
+        
         GameObject objectToFollow = objectsInScene[index];
 
         dest = objectToFollow.transform;
+        agent.destination = dest.position;
 
-        yield return new WaitForSeconds(Random.Range(2,7));
+        // agent.remainingDistance can be 0 while agent.pathPending is true so that
+        // is a safety net
+        while (agent.remainingDistance > 0.5f || agent.pathPending)
+        {
+            yield return null;
+        }
+
+        StopAllCoroutines();
         agent.ResetPath();
+        agent.isStopped = true;
         // the coroutine has finished, so delayed = true means it can run again
         delayed = true;
+        
     }
 
-    void OnCollisionEnter(Collision collision)
+    void OnCollisionStay(Collision collision)
     {
         // if AIBO hits an object that is not the floor (since AIBO is always touching the floor, hopefully.....)
         if (!collision.gameObject.CompareTag("floor"))

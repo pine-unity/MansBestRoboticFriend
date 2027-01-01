@@ -162,23 +162,23 @@ public class ActionController : MonoBehaviour
         } else if (actionToTake == "adolescent walk" || actionToTake == "adult walk")
         {
             walk();
-
-            // check so that the navmesh agent doesn't start moving until after it actually stands
-            if (controller.GetCurrentAnimatorStateInfo(0).normalizedTime > 1.0f)
-            {
-                currentAction = walking;
-            }
+            currentAction = walking;
+            
 
         } else if (actionToTake == "kick")
         {
-            if (currentAction.name == "sitting")
+            if (ballVisible)
             {
-                standFromSit();
-            } else if(currentAction.name == "laying")
-            {
-                standFromLay();
+                if (currentAction.name == "sitting")
+                {
+                    standFromSit();
+                } else if(currentAction.name == "laying")
+                {
+                    standFromLay();
+                }
+                kick();
             }
-            kick();
+
         }
 
 
