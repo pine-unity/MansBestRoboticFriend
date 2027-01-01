@@ -36,6 +36,15 @@ public class ActionController : MonoBehaviour
     {
         controller = GetComponent<Animator>();
         personalityScript = GetComponent<PersonalityCalculation>();
+
+
+        kicking = new Action("kicking");
+        laying = new Action("laying");
+        standing = new Action("standing");
+        sitting = new Action("sitting");
+        walking = new Action("walking");
+
+        actionList = new Action[] { kicking, laying, standing, sitting, walking };
     }
 
     void Start()
@@ -44,11 +53,6 @@ public class ActionController : MonoBehaviour
         idled = false;
         laidDown = true;
 
-        kicking = new Action("kicking");
-        laying = new Action("laying");
-        standing = new Action("standing");
-        sitting = new Action("sitting");
-        walking = new Action("walking");
         
         setBaselineProbabilityWeights();
 
