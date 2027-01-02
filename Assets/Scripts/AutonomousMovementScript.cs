@@ -68,11 +68,12 @@ public class AutonomousMovementScript : MonoBehaviour
 
     IEnumerator followPath()
     {
+        float timeStart = Time.time;
         delayed = false;
         // follow a random object in the scene for a random few seconds
         int index = Random.Range(0,length);
 
-        while (index == currentIndex)
+        while (index == currentIndex && length > 1)
         {
             index = Random.Range(0,length);
         }
@@ -89,9 +90,14 @@ public class AutonomousMovementScript : MonoBehaviour
         while (agent.remainingDistance > 0.5f || agent.pathPending)
         {
             yield return null;
+
+            // timeout if stuck
+            if(Time.time > (timeStart + 10))
+            {
+                break;
+            }
         }
 
-        StopAllCoroutines();
         agent.ResetPath();
         agent.isStopped = true;
         // the coroutine has finished, so delayed = true means it can run again
@@ -99,16 +105,4 @@ public class AutonomousMovementScript : MonoBehaviour
         
     }
 
-    void OnCollisionStay(Collision collision)
-    {
-        // if AIBO hits an object that is not the floor (since AIBO is always touching the floor, hopefully.....)
-        if (!collision.gameObject.CompareTag("floor"))
-        {
-            // stops the current walking timer, chooses a different object to follow
-            StopAllCoroutines();
-            agent.ResetPath();
-            agent.isStopped = true;
-            delayed = true;
-        }
-    }
 }

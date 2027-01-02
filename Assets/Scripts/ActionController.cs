@@ -100,6 +100,11 @@ public class ActionController : MonoBehaviour
 
     IEnumerator runActionPicker()
     {
+        foreach (var action in actionTriggers)
+        {
+            controller.ResetTrigger("action_" + action);
+        }
+        
 
         delayFinished = false;
         Dictionary<string, float> actionOptions = personalities[personalityType];
@@ -134,8 +139,10 @@ public class ActionController : MonoBehaviour
                 
                 if (sum >= number)
                 {
-                    Debug.Log("Baseline probability - P(A): " + action.Value);
-                    Debug.Log("Probability - P(A | B): " + sum);
+                    Debug.Log("Action-specific praises/scolds P(B | A): " + personalityScript.pBGivenA(act.praises, act.scolds));
+                    Debug.Log("Baseline change of action P(A): " + action.Value);
+                    Debug.Log("Global praises/scolds P(B): " + personalityScript.pB());
+                    Debug.Log("Probability P(A | B): " + bayesianProbability / total);
 
                     actionToTake = action.Key;
                     break;
@@ -214,8 +221,6 @@ public class ActionController : MonoBehaviour
     {
         // stand up from lay
         takeAction(2);
-        // stand idle
-        takeAction(1);
         currentAction = standing;
         laidDown = false;
     }
@@ -230,13 +235,14 @@ public class ActionController : MonoBehaviour
     void sitDown()
     {
         // stand idle (if walking/kicking)
-        if(currentAction.name != "standing")
+        if((currentAction.name != "standing" && evolutionStage > 3) && !controller.GetCurrentAnimatorStateInfo(0).IsName("adolescent_walk"))
         {
             takeAction(1);
         }
         
         // actually sit
         takeAction(4);
+        Debug.Log("sat");
         currentAction = sitting;
     }
 
@@ -250,14 +256,20 @@ public class ActionController : MonoBehaviour
 
     void layFromStand()
     {
-        if (currentAction.name == "walking")
+        if (evolutionStage > 3 && !controller.GetCurrentAnimatorStateInfo(0).IsName("adolescent_walk"))
         {
-            takeAction(1);
+            if (currentAction.name == "walking")
+            {
+                takeAction(1);
+            }
+
+            // lay down from standing position
+            takeAction(8);
+        } else
+        {
+            takeAction(7);
         }
 
-        // lay down from standing position
-        takeAction(8);
-        takeAction(7);
         currentAction = laying;
         laidDown = true;
     }
@@ -266,7 +278,7 @@ public class ActionController : MonoBehaviour
     {
         if (laidDown)
         {
-            if (evolutionStage > 1 && evolutionStage < 4)
+            if (evolutionStage > 0 && evolutionStage < 4)
             {
                 // if child/adolescent, just sit and then walk
                 sitFromLay();

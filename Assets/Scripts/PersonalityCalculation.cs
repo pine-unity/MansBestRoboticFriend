@@ -22,11 +22,6 @@ public class PersonalityCalculation : MonoBehaviour
  
     // stages 1-5, newborn, baby, child, young, adult
     [SerializeField] public int evolutionStage;
-    // current stage name as a string 
-    [SerializeField] string evoStageStr;
-
-    // baseline stages
-    string[] stages = {"Newborn", "Baby", "Child", "Young", "Adult"};
 
     // stages based on personality
     string[] childTypes = {"Lazy Child", "Rumble Child"};
@@ -50,7 +45,7 @@ public class PersonalityCalculation : MonoBehaviour
     // Determines whether to evolve a Lazy Boy 
     // to a Lazy Cat or Rumble Cat (Youth to Adult)
     // (for the purposes of this application, lSkill will represent 
-    // the number of times AIBO walked in Child stage, this might be
+    // the number of times AIBO walked in Youth stage, this might be
     // changed in later versions of this game)
     public float lSkill;
 
@@ -127,7 +122,6 @@ public class PersonalityCalculation : MonoBehaviour
 
         determineQualityTimeType();
         
-        evoStageStr = stages[evolutionStage];
         evoStageText.text = personalityType;
 
         moodText.text = currentMood;
@@ -410,21 +404,18 @@ public class PersonalityCalculation : MonoBehaviour
     }
 
     // action-specific
-    float pBGivenA(float praises, float scolds)
+    public float pBGivenA(float praises, float scolds)
     {
         // Laplace smoothing to prevent division by 0
         float probability = (praises + 1f) / (praises + scolds + 2f);
-        Debug.Log("Action-specific probability - P(B | A): " + probability);
-        
         return probability; 
     }
 
     // global praises/scolds
-    float pB()
+    public float pB()
     {
         // Laplace smoothing to prevent division by 0
         float probability = (totalPraises + 1f) / (totalPraises + totalScolds + 2f);
-        Debug.Log("Baseline probability (global praises/scolds) - P(B): " + probability);
         return probability; 
     }
     
