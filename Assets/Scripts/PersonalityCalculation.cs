@@ -6,16 +6,12 @@ using System.Runtime.Serialization;
 
 public class PersonalityCalculation : MonoBehaviour
 {
-    // basic personality traits
-    [SerializeField] float hyperactivity;
-    [SerializeField] float laziness;
 
     // interactions
     [SerializeField] float totalPraises;
     [SerializeField] float totalScolds;
 
     // related to the robot's current feelings
-
     [SerializeField] float negativeEmotionWeight;
     [SerializeField] float positiveEmotionWeight;
     [SerializeField] float timeToRecover = 5.0f;
@@ -40,18 +36,23 @@ public class PersonalityCalculation : MonoBehaviour
     [SerializeField] public string personalityType;
 
     // Determining factor to decide whether a Baby
-    // turns into a Lazy Child or a Rumble Child
-    float shakenIndex;
+    // turns into a Lazy Child or a Rumble Child (for the purpose
+    // of this application, will represent whether the AIBO has walked in Baby stage;
+    // this might be changed in later versions of this game)
+    public float shakenIndex;
 
     // Determines evolution between Child and Young,
     // and Young and Adult. Essentially indicates whether the majority
-    // of the current stage was spent in a predominantly "blue" (or cool-colored)
+    // of the current stage was spent in a predominantly "blue" (cool-colored)
     // room.
     bool blueRoom;
 
     // Determines whether to evolve a Lazy Boy 
     // to a Lazy Cat or Rumble Cat (Youth to Adult)
-    float lSkill;
+    // (for the purposes of this application, lSkill will represent 
+    // the number of times AIBO walked in Child stage, this might be
+    // changed in later versions of this game)
+    public float lSkill;
 
     // These flags ensure the game
     // doesn't try to evolve to Child/Young/Adult
@@ -88,6 +89,7 @@ public class PersonalityCalculation : MonoBehaviour
     [SerializeField] string qualityTimeType;
 
     ActionController actionControllerScript;
+    [SerializeField] ColorDetection colorDetection;
 
 
     void Start()
@@ -105,8 +107,6 @@ public class PersonalityCalculation : MonoBehaviour
 
         evolutionStage = 0;
         personalityType = "Undetermined";
-
-        Debug.Log("Starting Stage: " + personalityType);
 
         negativeEmotionWeight = 0.5f;
         positiveEmotionWeight = 0.5f;
@@ -169,6 +169,7 @@ public class PersonalityCalculation : MonoBehaviour
 
     void determinePersonality()
     {
+        blueRoom = colorDetection.checkBlueRoom();
         if(evolutionStage == 0)
         {
             personalityType = "Newborn";
@@ -361,7 +362,6 @@ public class PersonalityCalculation : MonoBehaviour
             currentMood = "Discontent";
         }
 
-        Debug.Log("Total praises: " + totalPraises);
     }
 
     public void scoldIncrease()
@@ -393,8 +393,6 @@ public class PersonalityCalculation : MonoBehaviour
             currentMood = "Anger";
         }
 
-        Debug.Log("Total scolds: " + totalScolds);
-
     }
 
     // bayesian probability
@@ -416,13 +414,17 @@ public class PersonalityCalculation : MonoBehaviour
     {
         // Laplace smoothing to prevent division by 0
         float probability = (praises + 1f) / (praises + scolds + 2f);
+        Debug.Log("Action-specific probability - P(B | A): " + probability);
+        
         return probability; 
     }
 
     // global praises/scolds
     float pB()
     {
+        // Laplace smoothing to prevent division by 0
         float probability = (totalPraises + 1f) / (totalPraises + totalScolds + 2f);
+        Debug.Log("Baseline probability (global praises/scolds) - P(B): " + probability);
         return probability; 
     }
     

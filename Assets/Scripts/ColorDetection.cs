@@ -20,6 +20,8 @@ public class ColorDetection : MonoBehaviour
     string[] NAMES;
 
     public TextMeshProUGUI colorText;
+    public TextMeshProUGUI warmText;
+    public TextMeshProUGUI coolText;
 
     public Color colorSeen;
 
@@ -27,9 +29,8 @@ public class ColorDetection : MonoBehaviour
 
     public bool blueRoom;
 
-    float warmTime;
-
-    float coolTime;
+    public float warmTime;
+    public float coolTime;
 
     float startTime;
 
@@ -134,9 +135,20 @@ public class ColorDetection : MonoBehaviour
 
         }
 
-        Debug.Log("warm time: " + warmTime + " / cool time: " + coolTime);
+        warmText.text = warmTime.ToString();
+        coolText.text = coolTime.ToString();
 
         yield return new WaitForSeconds(1.0f);
         running = false;
+    }
+
+    public bool checkBlueRoom()
+    {
+        if (warmTime >= coolTime)
+        {
+            return true;
+        }
+
+        return false;
     }
 }

@@ -23,15 +23,15 @@ public class InteractionView : MonoBehaviour
             float height1 = titleText.preferredHeight;
             float width1 = titleText.preferredWidth;
 
-            // set position of praise to be + the height of container
-
+            // TODO: set position of praise to be + the height of container
+        
             GameObject containerPraise = new GameObject();
             TextMeshProUGUI praiseText = containerPraise.AddComponent<TextMeshProUGUI>();
             praiseText.text = action.praises.ToString();
             float height2 = titleText.preferredHeight;
             float width2 = titleText.preferredWidth;
 
-            // set position of scold to be + the height of container and containerPraise
+            // TODO: set position of scold to be + the height of container and containerPraise
 
             GameObject containerScold = new GameObject();
             TextMeshProUGUI scoldText = containerScold.AddComponent<TextMeshProUGUI>();

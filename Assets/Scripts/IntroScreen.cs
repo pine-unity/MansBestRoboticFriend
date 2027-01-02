@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class introScreen : MonoBehaviour
+public class IntroScreen : MonoBehaviour
 {
 
     [SerializeField] GameObject mainGameUI;
@@ -39,6 +39,6 @@ public class introScreen : MonoBehaviour
         mainGameUI.SetActive(true);
         startUI.SetActive(false);
         gameObject.SetActive(false);
-        Time.timeScale = 1;
+        Time.timeScale = 2;
     }
 }

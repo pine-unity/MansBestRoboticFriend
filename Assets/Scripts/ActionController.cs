@@ -122,18 +122,21 @@ public class ActionController : MonoBehaviour
         }
 
         float number = Random.Range(0f, total);
-        Debug.Log("Probability number: " + number);
 
         foreach (var action in actionOptions)
         {
             if (action.Key != "delay between action")
             {
                 Action act = actionObjects[action.Key];
+    
                 float bayesianProbability = action.Value * personalityScript.calculateProbability(act);
                 sum += bayesianProbability;
-                Debug.Log("Bayes probability: " + bayesianProbability);
+                
                 if (sum >= number)
                 {
+                    Debug.Log("Baseline probability - P(A): " + action.Value);
+                    Debug.Log("Probability - P(A | B): " + sum);
+
                     actionToTake = action.Key;
                     break;
                 }
@@ -285,6 +288,14 @@ public class ActionController : MonoBehaviour
             takeAction(0);
         }
         
+
+        if (evolutionStage == 1)
+        {
+            personalityScript.shakenIndex = 5.0f;
+        } else if (evolutionStage == 3)
+        {
+            personalityScript.lSkill += 1.0f;
+        }
         
         
     }
