@@ -3,7 +3,7 @@
 One of my biggest interests is the Sony AIBO line of entertainment robots. The core mechanic of the earliest models, the ERS-110 and the ERS-111, is that the robot learns and evolves from a youth stage to an adult stage, and behaves based on how the user interacts with the robot. In early 2026, I wrote a research paper for IB Mathematics: Approaches and Analysis that discusses how Bayesian probability and Laplace smoothing could be applied to such a system and determine robotic pet behavior. Therefore, Man's Best Robotic Friend is a Tamagotchi-style game where the player raises an AIBO-like robot from baby to adult, and the robot's behaviors are determined based on this aforementioned probability logic. As the user interacts with their new digital pet, it will mature into its own unique personality.  
 
 > [!NOTE]
-> This is still a work-in-progress. Functional descriptions may not fully be implemented at this time.
+> This is still a work-in-progress.
 
 ## Gameplay
 When you first open this game, you start out with a digital AIBO ERS-111 at the Newborn stage of evolution. The dog cannot do anything except lay around, but you can still interact with it using the Praise and Scold buttons on the screen.
@@ -21,4 +21,10 @@ Once AIBO grows up to an Adult stage, it will be capable of wandering around the
 <img width="666" height="386" alt="Screenshot 2026-12-29 at 2 29 26 PM" src="https://github.com/user-attachments/assets/e8542e7f-71d7-4710-9e7f-b75c0db68fec" />
 
 ## Installation
-[Coming soon]
+On this page, head to the Releases section at the right and click on `Releases`. Be sure you are looking at the most recent release of this game. Scroll to the Assets dropdown, expand it, and download the .zip file that corresponds with your operating system.
+
+• MacOS: Download the .zip, unzip the file, right click the app and press Open. The open will fail, stating that MacOS could not verify that the app is free of malware. Then, launch System Settings > Privacy & Security > "Man's Best Friend v0.9.0-beta.app" was blocked to protect your Mac. Click Open Anyway (twice, it will prompt you again), type in your admin password/use Touch ID, and it will work!
+• Windows: Download the .zip, unzip the file, right click the .exe and press More Info > Run Anyway
+
+> [!NOTE]
+> The Windows build of this game is currently untested, as this game was built fully on a Mac.
