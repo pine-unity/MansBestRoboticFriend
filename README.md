@@ -21,7 +21,7 @@ Once AIBO grows up to an Adult stage, it will be capable of wandering around the
 <img width="666" height="386" alt="Screenshot 2026-12-29 at 2 29 26 PM" src="https://github.com/user-attachments/assets/e8542e7f-71d7-4710-9e7f-b75c0db68fec" />
 
 ## Installation
-On this page, head to the **Releases** section at the right and click on the title `Releases`. Be sure you are looking at the most recent release of this game. Scroll to the Assets dropdown, expand it, and download the .zip file that corresponds with your operating system.
+On this page, head to the **Releases** section at the right and click on the title (Releases). Be sure you are looking at the most recent release of this game. Scroll to the **Assets** dropdown, expand it, and download the .zip file that corresponds with your operating system.
 
 * MacOS: Download the .zip, unzip the file, right-click the app and click `Open`. The open will fail, stating that MacOS could not verify that the app is free of malware. Then, launch `System Settings` > `Privacy & Security` > `"Man's Best Friend v0.9.0-beta.app" was blocked to protect your Mac.` Click `Open Anyway` (twice, it will prompt you again), type in your admin password/use Touch ID, and it will work!
 * Windows: Download the .zip, unzip the file, right-click the .exe and click `More Info` > `Run Anyway`
