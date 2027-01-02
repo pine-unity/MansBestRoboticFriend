@@ -8,6 +8,7 @@ public class IntroScreen : MonoBehaviour
 
     [SerializeField] GameObject mainGameUI;
     [SerializeField] GameObject startUI;
+    [SerializeField] Slider slider;
 
     // Start is called before the first frame update
     void Start()
@@ -27,6 +28,7 @@ public class IntroScreen : MonoBehaviour
     {
         // camera movement behaves like a sine graph
         transform.rotation = Quaternion.Euler(14.515f, Mathf.Sin(Time.realtimeSinceStartup * 0.5f) * 20, 0f);
+     
     }
 
     public void StartGame()
@@ -39,6 +41,12 @@ public class IntroScreen : MonoBehaviour
         mainGameUI.SetActive(true);
         startUI.SetActive(false);
         gameObject.SetActive(false);
-        Time.timeScale = 2;
+        Time.timeScale = 1;
+    }
+
+    public void updateGameSpeed()
+    {
+        Time.timeScale = slider.value;
+        
     }
 }
